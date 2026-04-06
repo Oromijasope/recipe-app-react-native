@@ -1,7 +1,7 @@
-import { View,Text,TextInput,TouchableOpacity,Image,StyleSheet,} from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image, StyleSheet } from "react-native";
 import React, { useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {widthPercentageToDP as wp,heightPercentageToDP as hp,} from "react-native-responsive-screen";
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from "react-native-responsive-screen";
 
 export default function RecipesFormScreen({ route, navigation }) {
   const { recipeToEdit, recipeIndex, onrecipeEdited } = route.params || {};
@@ -12,7 +12,35 @@ export default function RecipesFormScreen({ route, navigation }) {
   );
 
   const saverecipe = async () => {
- 
+    try {
+      // 1. Initialize a new recipe object
+      const newrecipe = { title, image, description };
+
+      // 2. Retrieve existing recipes from AsyncStorage
+      const storedData = await AsyncStorage.getItem("customrecipes");
+      let recipes = storedData ? JSON.parse(storedData) : [];
+
+      // 3. Update or add a recipe
+      if (recipeToEdit !== undefined && recipeIndex !== undefined) {
+        // If editing, update the specific recipe at the index
+        recipes[recipeIndex] = newrecipe;
+        
+        // Handle callback to notify parent component
+        if (onrecipeEdited) onrecipeEdited();
+      } else {
+        // If adding a new recipe, push to the array
+        recipes.push(newrecipe);
+      }
+
+      // 4. Save the updated array back to storage
+      await AsyncStorage.setItem("customrecipes", JSON.stringify(recipes));
+
+      // 5. Navigate back once successful
+      navigation.goBack();
+    } catch (error) {
+      // 6. Error handling: log any errors that occur
+      console.error("Error saving recipe:", error);
+    }
   };
 
   return (
@@ -58,13 +86,14 @@ const styles = StyleSheet.create({
     marginTop: hp(4),
     borderWidth: 1,
     borderColor: "#ddd",
-    padding: wp(.5),
+    padding: wp(2), // Increased padding for better text visibility
     marginVertical: hp(1),
   },
   image: {
     width: 300,
-    height:200,
+    height: 200,
     margin: wp(2),
+    alignSelf: 'center'
   },
   imagePlaceholder: {
     height: hp(20),
@@ -75,10 +104,11 @@ const styles = StyleSheet.create({
     borderColor: "#ddd",
     textAlign: "center",
     padding: wp(2),
+    textAlignVertical: 'center'
   },
   saveButton: {
     backgroundColor: "#4F75FF",
-    padding: wp(.5),
+    padding: wp(4), // Increased padding for a better button hit-area
     alignItems: "center",
     borderRadius: 5,
     marginTop: hp(2),
@@ -86,5 +116,6 @@ const styles = StyleSheet.create({
   saveButtonText: {
     color: "#fff",
     fontWeight: "bold",
+    fontSize: hp(2)
   },
 });

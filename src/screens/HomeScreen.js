@@ -8,6 +8,7 @@ import {
 } from "react-native-responsive-screen";
 import Categories from "../components/categories";
 import FoodItems from "../components/recipes";
+import Recipes from "../components/recipes"; // Double check the file name is 'recipes.js'
 
 export default function HomeScreen() {
   const [activeCategory, setActiveCategory] = useState("Chicken");
@@ -704,6 +705,8 @@ export default function HomeScreen() {
   const filteredfoods = allFood.filter(
     (food) => food.category === activeCategory
   );
+  console.log("Filtered Foods Length:", filteredfoods.length);
+console.log("Active Category:", activeCategory);
 
   return (
     <View style={styles.container}>
@@ -729,12 +732,16 @@ export default function HomeScreen() {
         </View>
 
         <View testID="categoryList">
-       
-        </View>
+  <Categories 
+    categories={categories} 
+    activeCategory={activeCategory} 
+    handleChangeCategory={handleChangeCategory} 
+  />
+</View>
 
         <View testID="foodList">
-
-          </View>
+  <Recipes foods={filteredfoods} categories={categories} />
+</View>
       </ScrollView>
     </View>
   );
